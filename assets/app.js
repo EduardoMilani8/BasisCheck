@@ -125,6 +125,54 @@ function renderChart(history, offer) {
   return { root, x, y };
 }
 
+// Ao passar o mouse (ou o dedo) sobre o gráfico, mostra a data, a paridade e a diferença da oferta.
+function attachHover({ root, x, y }, history, offer) {
+  const tip = $("tip");
+  const cross = svg("line", { class: "cross", y1: T, y2: H - B, visibility: "hidden" });
+  const dot = svg("circle", { class: "dot", r: 4, visibility: "hidden" });
+  root.append(cross, dot);
+
+  const hide = () => {
+    tip.hidden = true;
+    cross.setAttribute("visibility", "hidden");
+    dot.setAttribute("visibility", "hidden");
+  };
+
+  root.addEventListener("pointermove", (ev) => {
+    const rect = root.getBoundingClientRect();
+    if (rect.width === 0) return;
+    const sx = ((ev.clientX - rect.left) / rect.width) * W;
+    const ratio = (sx - L) / (W - L - R);
+    const i = Math.round(Math.min(1, Math.max(0, ratio)) * (history.length - 1));
+    const p = history[i];
+    const px = x(i);
+    const py = y(p.value);
+
+    cross.setAttribute("x1", px);
+    cross.setAttribute("x2", px);
+    dot.setAttribute("cx", px);
+    dot.setAttribute("cy", py);
+    cross.setAttribute("visibility", "visible");
+    dot.setAttribute("visibility", "visible");
+
+    const diff = ((offer - p.value) / p.value) * 100;
+    const title = document.createElement("b");
+    title.textContent = brl.format(p.value);
+    const when = document.createElement("span");
+    when.textContent = `${p.date.split("-").reverse().join("/")} · oferta ${diff >= 0 ? "+" : "−"}${num(1).format(Math.abs(diff))}%`;
+    tip.replaceChildren(title, when);
+    tip.hidden = false;
+
+    const scale = rect.width / W;
+    const half = tip.offsetWidth / 2;
+    const left = Math.min(rect.width - half, Math.max(half, px * scale));
+    tip.style.left = `${left}px`;
+    const above = py * scale - tip.offsetHeight - 12;
+    tip.style.top = `${above >= 0 ? above : py * scale + 12}px`;
+  });
+  root.addEventListener("pointerleave", hide);
+}
+
 async function onSubmit(event) {
   event.preventDefault();
   showError("");
@@ -177,7 +225,7 @@ async function onSubmit(event) {
     ["Paridade", brl.format(today), true],
   ]);
   $("result").hidden = false;
-  renderChart(history, offer);
+  attachHover(renderChart(history, offer), history, offer);
 }
 
 async function init() {
