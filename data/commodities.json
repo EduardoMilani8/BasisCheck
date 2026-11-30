@@ -1,0 +1,46 @@
+{
+  "soja": {
+    "name": "Soja",
+    "symbol": "ZS=F",
+    "exchange": "CBOT (Chicago)",
+    "exchangeUnit": "centavos de US$ por bushel",
+    "kgPerUnit": 27.2155,
+    "sackKg": 60,
+    "defaultPremium": 60,
+    "minPrice": 300,
+    "maxPrice": 3000
+  },
+  "milho": {
+    "name": "Milho",
+    "symbol": "ZC=F",
+    "exchange": "CBOT (Chicago)",
+    "exchangeUnit": "centavos de US$ por bushel",
+    "kgPerUnit": 25.4012,
+    "sackKg": 60,
+    "defaultPremium": 50,
+    "minPrice": 150,
+    "maxPrice": 1500
+  },
+  "trigo": {
+    "name": "Trigo",
+    "symbol": "ZW=F",
+    "exchange": "CBOT (Chicago)",
+    "exchangeUnit": "centavos de US$ por bushel",
+    "kgPerUnit": 27.2155,
+    "sackKg": 60,
+    "defaultPremium": 0,
+    "minPrice": 200,
+    "maxPrice": 2000
+  },
+  "cafe": {
+    "name": "Café arábica",
+    "symbol": "KC=F",
+    "exchange": "ICE (Nova York)",
+    "exchangeUnit": "centavos de US$ por libra-peso",
+    "kgPerUnit": 0.45359237,
+    "sackKg": 60,
+    "defaultPremium": 0,
+    "minPrice": 40,
+    "maxPrice": 1000
+  }
+}

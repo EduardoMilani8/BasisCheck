@@ -1,0 +1,6 @@
+__pycache__/
+*.tmp
+_site/
+node_modules/
+.env
+.claude/
