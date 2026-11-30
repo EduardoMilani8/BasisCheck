@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="no-referrer">
+  <title>BasisCheck: o preço da sua saca está bom?</title>
+  <meta name="description" content="Compare o preço oferecido pela sua saca com a bolsa de Chicago, o dólar e o histórico dos últimos 5 anos.">
+  <link rel="stylesheet" href="assets/style.css">
+  <script type="module" src="assets/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <p class="brand">Basis<span>Check</span></p>
+      <h1>O preço que te ofereceram pela saca está bom?</h1>
+      <p class="lede">Compare a oferta com a bolsa de hoje e com o histórico dos últimos 5 anos, já corrigido pela inflação.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <form id="form" class="card" novalidate>
+      <div class="grid">
+        <label>
+          <span>Produto</span>
+          <select id="commodity" required></select>
+        </label>
+        <label>
+          <span>Preço oferecido (R$ por saca)</span>
+          <input id="offer" inputmode="decimal" autocomplete="off" placeholder="Ex.: 128,50" maxlength="20" required>
+        </label>
+        <label>
+          <span>Prêmio no porto <small id="premium-unit"></small></span>
+          <input id="premium" inputmode="decimal" autocomplete="off" maxlength="20">
+          <small class="hint">Diferença do porto sobre a bolsa. Confira o valor do dia com sua corretora ou cooperativa.</small>
+        </label>
+        <label>
+          <span>Frete e despesas até o porto (R$ por saca)</span>
+          <input id="freight" inputmode="decimal" autocomplete="off" value="0" maxlength="20">
+          <small class="hint">Deixe 0 para comparar com o preço no porto.</small>
+        </label>
+      </div>
+      <p id="error" class="error" role="alert" hidden></p>
+      <button type="submit">Conferir preço</button>
+    </form>
+
+    <section id="result" class="result" aria-live="polite" hidden>
+      <div class="verdicts">
+        <article class="card verdict" id="v-now">
+          <h2>Comparado com hoje</h2>
+          <p class="big" id="now-title"></p>
+          <p id="now-text"></p>
+        </article>
+        <article class="card verdict" id="v-hist">
+          <h2>Comparado com os últimos 5 anos</h2>
+          <p class="big" id="hist-title"></p>
+          <p id="hist-text"></p>
+        </article>
+      </div>
+
+      <article class="card">
+        <h2>Paridade nos últimos 5 anos <small>(R$ por saca, em valores de hoje)</small></h2>
+        <div id="chart" class="chart"></div>
+        <p class="legend"><span class="sw line"></span> Paridade de cada dia <span class="sw offer"></span> Sua oferta</p>
+      </article>
+
+      <article class="card">
+        <h2>Como a conta foi feita</h2>
+        <dl class="calc" id="calc"></dl>
+      </article>
+    </section>
+
+    <p class="note">
+      Ferramenta de consulta. Mostra contexto, não é recomendação de compra ou venda.
+      Bolsa: Yahoo Finance (contrato mais próximo). Dólar: PTAX do Banco Central. Inflação: IPCA (Banco Central).
+      <span id="updated"></span>
+    </p>
+  </main>
+</body>
+</html>
