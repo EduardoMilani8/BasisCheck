@@ -55,38 +55,31 @@ function onCommodityChange() {
   const cfg = commodities[$("commodity").value];
   if (!cfg) return;
   $("premium").value = num(0).format(cfg.defaultPremium);
-  $("premium-unit").textContent = `(${cfg.exchangeUnit})`;
+  $("premium-unit").textContent = cfg.unitShort;
 }
 
-const NOW_TEXT = {
-  above: ["Acima do preço justo", "good"],
-  fair: ["No preço justo", "mid"],
-  below: ["Abaixo do preço justo", "bad"],
-};
-const HIST_TEXT = {
-  high: ["Momento bom", "good"],
-  middle: ["Momento na média", "mid"],
-  low: ["Momento fraco", "bad"],
-};
+const TONE = { above: "good", fair: "mid", below: "bad", high: "good", middle: "mid", low: "bad" };
+const NOW_SUB = { above: "Acima do justo", fair: "No preço justo", below: "Abaixo do justo" };
+const HIST_SUB = { high: "Entre os melhores momentos", middle: "Na média", low: "Entre os piores momentos" };
 
-function setVerdict(cardId, titleId, textId, [title, tone], text) {
-  const card = $(cardId);
-  card.classList.remove("good", "mid", "bad");
-  card.classList.add(tone);
-  $(titleId).textContent = title;
-  $(textId).textContent = text;
+function setStat(id, tone) {
+  const el = $(id);
+  el.classList.remove("good", "mid", "bad");
+  if (tone) el.classList.add(tone);
 }
 
 function renderCalc(rows) {
-  const dl = $("calc");
-  dl.replaceChildren();
+  const body = $("calc");
+  body.replaceChildren();
   for (const [label, value, total] of rows) {
-    const dt = document.createElement("dt");
-    dt.textContent = label;
-    const dd = document.createElement("dd");
-    dd.textContent = value;
-    if (total) dd.className = "total";
-    dl.append(dt, dd);
+    const tr = document.createElement("tr");
+    if (total) tr.className = "total";
+    const a = document.createElement("td");
+    a.textContent = label;
+    const b = document.createElement("td");
+    b.textContent = value;
+    tr.append(a, b);
+    body.append(tr);
   }
 }
 
@@ -97,8 +90,9 @@ function svg(tag, attrs, text) {
   return el;
 }
 
+const W = 900, H = 280, L = 48, R = 10, T = 10, B = 26;
+
 function renderChart(history, offer) {
-  const W = 880, H = 300, L = 56, R = 16, T = 14, B = 30;
   const values = history.map((p) => p.value);
   let min = Math.min(...values, offer);
   let max = Math.max(...values, offer);
@@ -108,28 +102,27 @@ function renderChart(history, offer) {
   const x = (i) => L + (i / (history.length - 1)) * (W - L - R);
   const y = (v) => T + (1 - (v - min) / (max - min)) * (H - T - B);
 
-  const root = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Gráfico da paridade nos últimos 5 anos com a sua oferta" });
-
+  const root = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Paridade diária nos últimos 5 anos e a oferta" });
   for (let k = 0; k <= 4; k++) {
     const v = min + ((max - min) * k) / 4;
-    root.append(svg("line", { class: "axis", x1: L, x2: W - R, y1: y(v), y2: y(v) }));
-    root.append(svg("text", { class: "tick", x: L - 8, y: y(v) + 4, "text-anchor": "end" }, num(0).format(v)));
+    root.append(svg("line", { class: "grid", x1: L, x2: W - R, y1: y(v), y2: y(v) }));
+    root.append(svg("text", { class: "tick", x: L - 6, y: y(v) + 4, "text-anchor": "end" }, num(0).format(v)));
   }
   let lastYear = "";
   history.forEach((p, i) => {
     const year = p.date.slice(0, 4);
     if (year !== lastYear && i > 0) {
-      root.append(svg("text", { class: "tick", x: x(i), y: H - 8, "text-anchor": "middle" }, year));
+      root.append(svg("text", { class: "tick", x: x(i), y: H - 6, "text-anchor": "middle" }, year));
     }
     lastYear = year;
   });
-
   const d = history.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join("");
   root.append(svg("path", { class: "series", d }));
   root.append(svg("line", { class: "offer", x1: L, x2: W - R, y1: y(offer), y2: y(offer) }));
-  root.append(svg("text", { class: "offer-label", x: L + 6, y: y(offer) - 6 }, `Sua oferta: ${brl.format(offer)}`));
 
-  $("chart").replaceChildren(root);
+  $("tip").hidden = true;
+  $("chart").replaceChildren(root, $("tip"));
+  return { root, x, y };
 }
 
 async function onSubmit(event) {
@@ -142,44 +135,49 @@ async function onSubmit(event) {
   const freight = parseNumber($("freight").value || "0", { min: 0, max: 10000 });
 
   if (!cfg) return showError("Escolha um produto.");
-  if (Number.isNaN(offer)) return showError("Digite o preço oferecido em reais por saca, por exemplo 128,50.");
-  if (Number.isNaN(premium)) return showError("O prêmio precisa ser um número, por exemplo 60 ou -15.");
-  if (Number.isNaN(freight)) return showError("O frete precisa ser um número igual ou maior que zero.");
+  if (Number.isNaN(offer)) return showError("Oferta inválida. Ex.: 128,50");
+  if (Number.isNaN(premium)) return showError("Prêmio inválido. Ex.: 60 ou -15");
+  if (Number.isNaN(freight)) return showError("Frete inválido. Use 0 ou mais.");
 
   let data;
   try {
     data = await getSeries(key);
   } catch (err) {
-    return showError(`Não deu para carregar os dados agora: ${err.message}.`);
+    return showError(`Erro ao carregar dados: ${err.message}.`);
   }
 
   const [date, exchangePrice, usdbrl] = data.rows[data.rows.length - 1];
   const portPrice = parity({ exchangePrice, premium, usdbrl, freight: 0, cfg });
   const today = portPrice - freight;
-  if (!(today > 0)) return showError("Com esse frete a paridade fica negativa. Confira os valores.");
+  if (!(today > 0)) return showError("Frete maior que o preço no porto. Confira os valores.");
 
   const history = historicalParity(data.rows, { premium, freight, cfg, years: 5 });
   const pct = percentile(history.map((p) => p.value), offer);
   const v = verdict(offer, today, pct);
-
-  const diffWord = v.diffPct >= 0 ? "acima" : "abaixo";
-  setVerdict("v-now", "now-title", "now-text", NOW_TEXT[v.now],
-    `Sua oferta de ${brl.format(offer)} está ${num(1).format(Math.abs(v.diffPct))}% ${diffWord} da paridade de hoje (${brl.format(today)}).`);
-  setVerdict("v-hist", "hist-title", "hist-text", HIST_TEXT[v.history],
-    `${brl.format(offer)} é maior que ${num(0).format(pct)}% dos preços de paridade dos últimos 5 anos, já corrigidos pela inflação.`);
-
   const fmtDate = date.split("-").reverse().join("/");
+
+  $("now-value").textContent = `${v.diffPct >= 0 ? "+" : "−"}${num(1).format(Math.abs(v.diffPct))}%`;
+  $("now-sub").textContent = NOW_SUB[v.now];
+  setStat("s-now", TONE[v.now]);
+
+  $("hist-value").textContent = `${num(0).format(pct)}%`;
+  $("hist-sub").textContent = HIST_SUB[v.history];
+  setStat("s-hist", TONE[v.history]);
+
+  $("parity-value").textContent = brl.format(today);
+  $("parity-sub").textContent = `${cfg.name}, ${fmtDate}`;
+
   renderCalc([
-    [`${cfg.exchange} em ${fmtDate}`, `${num(2).format(exchangePrice)} ${cfg.exchangeUnit}`],
-    ["Prêmio no porto", `${num(2).format(premium)} ${cfg.exchangeUnit}`],
-    ["Unidades por saca", `${num(4).format(unitsPerSack(cfg))} (saca de ${cfg.sackKg} kg)`],
-    ["Dólar (PTAX)", `R$ ${num(4).format(usdbrl)}`],
+    [`${cfg.exchange}`, `${num(2).format(exchangePrice)} ${cfg.unitShort}`],
+    ["Prêmio", `${num(2).format(premium)} ${cfg.unitShort}`],
+    ["Unidades por saca", num(4).format(unitsPerSack(cfg))],
+    ["Dólar PTAX", `R$ ${num(4).format(usdbrl)}`],
     ["Preço no porto", brl.format(portPrice)],
-    ["Frete e despesas", `− ${brl.format(freight)}`],
-    ["Paridade de hoje", brl.format(today), true],
+    ["Frete", `− ${brl.format(freight)}`],
+    ["Paridade", brl.format(today), true],
   ]);
-  renderChart(history, offer);
   $("result").hidden = false;
+  renderChart(history, offer);
 }
 
 async function init() {
@@ -200,7 +198,9 @@ async function init() {
     .then((d) => {
       const when = new Date(d.updated);
       if (!Number.isNaN(when.getTime())) {
-        $("updated").textContent = `Dados atualizados em ${when.toLocaleDateString("pt-BR")}.`;
+        const el = $("updated");
+        el.textContent = `Atualizado em ${when.toLocaleDateString("pt-BR")}`;
+        el.hidden = false;
       }
     })
     .catch(() => {});

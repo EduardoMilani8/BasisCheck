@@ -5,77 +5,81 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="no-referrer">
-  <title>BasisCheck: o preço da sua saca está bom?</title>
-  <meta name="description" content="Compare o preço oferecido pela sua saca com a bolsa de Chicago, o dólar e o histórico dos últimos 5 anos.">
+  <title>BasisCheck</title>
+  <meta name="description" content="Compare o preço oferecido pela saca com a bolsa e o histórico de 5 anos.">
   <link rel="stylesheet" href="assets/style.css">
   <script type="module" src="assets/app.js"></script>
 </head>
 <body>
-  <header class="top">
+  <header class="bar">
     <div class="wrap">
-      <p class="brand">Basis<span>Check</span></p>
-      <h1>O preço que te ofereceram pela saca está bom?</h1>
-      <p class="lede">Compare a oferta com a bolsa de hoje e com o histórico dos últimos 5 anos, já corrigido pela inflação.</p>
+      <span class="brand">BasisCheck</span>
+      <span class="tag">Preço da saca vs. bolsa e histórico</span>
     </div>
   </header>
 
   <main class="wrap">
-    <form id="form" class="card" novalidate>
-      <div class="grid">
-        <label>
-          <span>Produto</span>
-          <select id="commodity" required></select>
-        </label>
-        <label>
-          <span>Preço oferecido (R$ por saca)</span>
-          <input id="offer" inputmode="decimal" autocomplete="off" placeholder="Ex.: 128,50" maxlength="20" required>
-        </label>
-        <label>
-          <span>Prêmio no porto <small id="premium-unit"></small></span>
-          <input id="premium" inputmode="decimal" autocomplete="off" maxlength="20">
-          <small class="hint">Diferença do porto sobre a bolsa. Confira o valor do dia com sua corretora ou cooperativa.</small>
-        </label>
-        <label>
-          <span>Frete e despesas até o porto (R$ por saca)</span>
-          <input id="freight" inputmode="decimal" autocomplete="off" value="0" maxlength="20">
-          <small class="hint">Deixe 0 para comparar com o preço no porto.</small>
-        </label>
-      </div>
-      <p id="error" class="error" role="alert" hidden></p>
-      <button type="submit">Conferir preço</button>
+    <form id="form" class="form" novalidate>
+      <label><span>Produto</span>
+        <select id="commodity" required></select>
+      </label>
+      <label><span>Oferta <small>R$/saca</small></span>
+        <input id="offer" inputmode="decimal" autocomplete="off" placeholder="128,50" maxlength="20" required>
+      </label>
+      <label><span>Prêmio <small id="premium-unit"></small></span>
+        <input id="premium" inputmode="decimal" autocomplete="off" maxlength="20" title="Diferença do porto sobre a bolsa">
+      </label>
+      <label><span>Frete <small>R$/saca</small></span>
+        <input id="freight" inputmode="decimal" autocomplete="off" value="0" maxlength="20" title="Frete e despesas até o porto. 0 = preço no porto">
+      </label>
+      <button type="submit">Conferir</button>
     </form>
+    <p id="error" class="error" role="alert" hidden></p>
 
-    <section id="result" class="result" aria-live="polite" hidden>
-      <div class="verdicts">
-        <article class="card verdict" id="v-now">
-          <h2>Comparado com hoje</h2>
-          <p class="big" id="now-title"></p>
-          <p id="now-text"></p>
-        </article>
-        <article class="card verdict" id="v-hist">
-          <h2>Comparado com os últimos 5 anos</h2>
-          <p class="big" id="hist-title"></p>
-          <p id="hist-text"></p>
-        </article>
+    <section id="result" aria-live="polite" hidden>
+      <div class="stats">
+        <div class="stat" id="s-now">
+          <span class="label">vs. paridade hoje</span>
+          <span class="value" id="now-value"></span>
+          <span class="sub" id="now-sub"></span>
+        </div>
+        <div class="stat" id="s-hist">
+          <span class="label">Percentil em 5 anos</span>
+          <span class="value" id="hist-value"></span>
+          <span class="sub" id="hist-sub"></span>
+        </div>
+        <div class="stat">
+          <span class="label">Paridade hoje</span>
+          <span class="value neutral" id="parity-value"></span>
+          <span class="sub" id="parity-sub"></span>
+        </div>
       </div>
 
-      <article class="card">
-        <h2>Paridade nos últimos 5 anos <small>(R$ por saca, em valores de hoje)</small></h2>
-        <div id="chart" class="chart"></div>
-        <p class="legend"><span class="sw line"></span> Paridade de cada dia <span class="sw offer"></span> Sua oferta</p>
-      </article>
+      <div class="panel">
+        <div class="panel-head">
+          <span>Paridade diária, R$/saca (valores corrigidos pelo IPCA)</span>
+          <span class="legend"><i class="sw line"></i>Paridade <i class="sw offer"></i>Oferta</span>
+        </div>
+        <div id="chart" class="chart">
+          <div id="tip" class="tip" hidden></div>
+        </div>
+      </div>
 
-      <article class="card">
-        <h2>Como a conta foi feita</h2>
-        <dl class="calc" id="calc"></dl>
-      </article>
+      <details class="panel">
+        <summary>Cálculo</summary>
+        <table class="calc"><tbody id="calc"></tbody></table>
+      </details>
     </section>
-
-    <p class="note">
-      Ferramenta de consulta. Mostra contexto, não é recomendação de compra ou venda.
-      Bolsa: Yahoo Finance (contrato mais próximo). Dólar: PTAX do Banco Central. Inflação: IPCA (Banco Central).
-      <span id="updated"></span>
-    </p>
   </main>
+
+  <footer class="wrap foot">
+    <ul>
+      <li><b>Bolsa:</b> Yahoo Finance, contrato mais próximo</li>
+      <li><b>Dólar:</b> PTAX venda, Banco Central</li>
+      <li><b>Inflação:</b> IPCA, Banco Central</li>
+      <li id="updated" hidden></li>
+      <li>Não é recomendação de compra ou venda.</li>
+    </ul>
+  </footer>
 </body>
 </html>
