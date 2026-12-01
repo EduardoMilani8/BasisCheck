@@ -15,6 +15,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -67,6 +68,50 @@ def fetch_exchange(symbol: str, start: dt.date) -> dict[str, float]:
     return out
 
 
+MONTH_CODES = "FGHJKMNQUVXZ"  # janeiro (F) a dezembro (Z), padrão das bolsas americanas
+CURVE_MONTHS_AHEAD = 15
+
+
+def fetch_curve(cfg: dict) -> list[dict]:
+    """Último preço de cada vencimento futuro nos próximos meses (para venda de safra futura)."""
+    fut = cfg["futures"]
+    today = dt.date.today()
+    out = []
+    for ahead in range(CURVE_MONTHS_AHEAD):
+        year = today.year + (today.month - 1 + ahead) // 12
+        month = (today.month - 1 + ahead) % 12 + 1
+        letter = MONTH_CODES[month - 1]
+        if letter not in fut["months"]:
+            continue
+        code = f"{fut['root']}{letter}{year % 100:02d}"
+        url = (
+            "https://query1.finance.yahoo.com/v8/finance/chart/"
+            + urllib.parse.quote(code + fut["suffix"], safe="")
+            + "?range=5d&interval=1d"
+        )
+        try:
+            meta = fetch_json(url)["chart"]["result"][0]["meta"]
+        except (urllib.error.URLError, KeyError, IndexError, TypeError, ValueError):
+            continue  # vencimento sem negociação ainda
+        price = meta.get("regularMarketPrice")
+        when = meta.get("regularMarketTime")
+        if not isinstance(price, (int, float)) or not isinstance(when, int):
+            continue
+        day = dt.datetime.fromtimestamp(when, dt.timezone.utc).date()
+        if (today - day).days > 14:
+            continue
+        out.append({"code": code, "month": f"{year}-{month:02d}", "price": round(float(price), 4), "date": day.isoformat()})
+    return out
+
+
+def validate_curve(name: str, cfg: dict, curve: list[dict]) -> None:
+    if len(curve) < 3:
+        raise DataError(f"{name}: poucos vencimentos futuros ({len(curve)})")
+    for c in curve:
+        if not (cfg["minPrice"] <= c["price"] <= cfg["maxPrice"]):
+            raise DataError(f"{name}: preço futuro fora do esperado em {c['code']}: {c['price']}")
+
+
 def fetch_sgs(series: int, start: dt.date) -> list[tuple[dt.date, float]]:
     """Série do Banco Central. A API limita consultas a 10 anos por vez."""
     url = (
@@ -113,6 +158,7 @@ def main() -> int:
     ptax = dict((d.isoformat(), v) for d, v in fetch_sgs(1, start))
     infl = inflation_factors(fetch_sgs(433, start.replace(day=1)))
     latest_ipca_month = max(infl)
+    curves: dict[str, list[dict]] = {}
 
     for key, cfg in commodities.items():
         prices = fetch_exchange(cfg["symbol"], start)
@@ -144,6 +190,20 @@ def main() -> int:
         tmp.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
         tmp.replace(out_path)
         print(f"{key}: {len(rows)} dias, último {rows[-1]}")
+
+        curve = fetch_curve(cfg)
+        validate_curve(key, cfg, curve)
+        curves[key] = curve
+        print(f"{key}: vencimentos {[c['code'] for c in curve]}")
+
+    curve_path = DATA / "curve.json"
+    tmp = curve_path.with_suffix(".json.tmp")
+    tmp.write_text(
+        json.dumps({"updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "curves": curves},
+                   separators=(",", ":")),
+        encoding="utf-8",
+    )
+    tmp.replace(curve_path)
     return 0
 
 

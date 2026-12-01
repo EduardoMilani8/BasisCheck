@@ -25,6 +25,7 @@ body { margin: 0; line-height: 1.45; }
 .tag { color: var(--muted); font-size: .87rem; }
 
 .form { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: end; }
+.form .wide { grid-column: span 2; }
 @media (max-width: 720px) { .form { grid-template-columns: 1fr 1fr; } .form button { grid-column: 1 / -1; } }
 label { display: flex; flex-direction: column; gap: 4px; font-size: .8rem; font-weight: 600; color: var(--muted); }
 label { min-width: 0; }

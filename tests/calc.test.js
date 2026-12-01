@@ -8,6 +8,7 @@ import {
   verdict,
   parseNumber,
   regionFreight,
+  contractFor,
 } from "../assets/calc.js";
 
 const soja = { sackKg: 60, kgPerUnit: 27.2155 };
@@ -66,4 +67,16 @@ test("lê números no formato brasileiro e rejeita lixo", () => {
 test("frete da região: R$/t vira R$/saca, café já vem por saca", () => {
   assert.equal(regionFreight({ perTon: 510 }, 60), 30.6);
   assert.equal(regionFreight({ perSack: 22.2 }, 60), 22.2);
+});
+
+test("entrega futura usa o vencimento do mês ou o próximo", () => {
+  const curve = [
+    { code: "ZSK27", month: "2027-05" },
+    { code: "ZSF27", month: "2027-01" },
+    { code: "ZSH27", month: "2027-03" },
+  ];
+  assert.equal(contractFor(curve, "2027-03").code, "ZSH27");
+  assert.equal(contractFor(curve, "2027-04").code, "ZSK27");
+  assert.equal(contractFor(curve, "2026-12").code, "ZSF27");
+  assert.equal(contractFor(curve, "2027-06"), undefined);
 });

@@ -84,3 +84,12 @@ export function regionFreight(region, sackKg) {
   if (typeof region.perSack === "number") return region.perSack;
   return (region.perTon * sackKg) / 1000;
 }
+
+/**
+ * Contrato da bolsa usado para uma entrega futura: o primeiro vencimento no mês
+ * da entrega ou depois dele (é assim que o prêmio dos portos é cotado).
+ * `delivery` no formato "AAAA-MM". Devolve undefined se não houver contrato.
+ */
+export function contractFor(curve, delivery) {
+  return [...curve].sort((a, b) => (a.month < b.month ? -1 : 1)).find((c) => c.month >= delivery);
+}

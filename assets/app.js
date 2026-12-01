@@ -3,7 +3,7 @@
 //  - texto vai para a página só por textContent, nunca por innerHTML;
 //  - só carregamos arquivos do próprio site, por nome de uma lista fixa.
 
-import { parity, historicalParity, percentile, verdict, parseNumber, unitsPerSack, regionFreight } from "./calc.js";
+import { parity, historicalParity, percentile, verdict, parseNumber, unitsPerSack, regionFreight, contractFor } from "./calc.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
@@ -12,6 +12,9 @@ const $ = (id) => document.getElementById(id);
 
 let commodities = {};
 let regions = [];
+let curves = {};
+const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const monthLabel = (ym) => `${MONTHS[Number(ym.slice(5, 7)) - 1]}/${ym.slice(0, 4)}`;
 const cache = new Map();
 
 async function loadJson(path) {
@@ -58,6 +61,41 @@ function onCommodityChange() {
   $("premium").value = num(0).format(cfg.defaultPremium);
   $("premium-unit").textContent = cfg.unitShort;
   fillRegions($("commodity").value);
+  fillDeliveries($("commodity").value);
+}
+
+function isValidCurves(data) {
+  return (
+    data && data.curves && typeof data.curves === "object" &&
+    Object.values(data.curves).every((list) =>
+      Array.isArray(list) &&
+      list.every((c) =>
+        typeof c.code === "string" && /^[A-Z]{2}[FGHJKMNQUVXZ]\d{2}$/.test(c.code) &&
+        typeof c.month === "string" && /^\d{4}-\d{2}$/.test(c.month) &&
+        typeof c.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(c.date) &&
+        typeof c.price === "number" && Number.isFinite(c.price) && c.price > 0))
+  );
+}
+
+// Meses de entrega: do próximo mês até o último vencimento negociado.
+function fillDeliveries(key) {
+  const select = $("delivery");
+  const previous = select.value;
+  select.replaceChildren(new Option("Disponível (agora)", "now"));
+  const curve = Object.hasOwn(curves, key) ? curves[key] : [];
+  if (curve.length > 0) {
+    const last = curve.map((c) => c.month).sort().at(-1);
+    const d = new Date();
+    for (let i = 1; i <= 24; i++) {
+      const y = d.getFullYear() + Math.floor((d.getMonth() + i) / 12);
+      const m = ((d.getMonth() + i) % 12) + 1;
+      const ym = `${y}-${String(m).padStart(2, "0")}`;
+      if (ym > last) break;
+      const c = contractFor(curve, ym);
+      select.append(new Option(`${monthLabel(ym)} · ${c.code}`, ym));
+    }
+  }
+  select.value = [...select.options].some((o) => o.value === previous) ? previous : "now";
 }
 
 function isValidRegions(data) {
@@ -239,7 +277,18 @@ async function onSubmit(event) {
     return showError(`Erro ao carregar dados: ${err.message}.`);
   }
 
-  const [date, exchangePrice, usdbrl] = data.rows[data.rows.length - 1];
+  const [spotDate, spotPrice, usdbrl] = data.rows[data.rows.length - 1];
+  const delivery = $("delivery").value;
+  let exchangePrice = spotPrice;
+  let date = spotDate;
+  let contractLabel = cfg.exchange;
+  if (delivery !== "now") {
+    const c = contractFor(Object.hasOwn(curves, key) ? curves[key] : [], delivery);
+    if (!c) return showError("Sem contrato na bolsa para esse mês de entrega.");
+    exchangePrice = c.price;
+    date = c.date;
+    contractLabel = `${cfg.exchange}, contrato ${c.code}`;
+  }
   const portPrice = parity({ exchangePrice, premium, usdbrl, freight: 0, cfg });
   const today = portPrice - freight;
   if (!(today > 0)) return showError("Frete maior que o preço no porto. Confira os valores.");
@@ -258,13 +307,14 @@ async function onSubmit(event) {
   setStat("s-hist", TONE[v.history]);
 
   $("parity-value").textContent = brl.format(today);
-  $("parity-sub").textContent = `${cfg.name}, ${fmtDate}`;
+  $("parity-sub").textContent =
+    delivery === "now" ? `${cfg.name}, disponível, ${fmtDate}` : `${cfg.name}, entrega ${monthLabel(delivery)}`;
 
   renderCalc([
-    [`${cfg.exchange}`, `${num(2).format(exchangePrice)} ${cfg.unitShort}`],
+    [`${contractLabel} (${fmtDate})`, `${num(2).format(exchangePrice)} ${cfg.unitShort}`],
     ["Prêmio", `${num(2).format(premium)} ${cfg.unitShort}`],
     ["Unidades por saca", num(4).format(unitsPerSack(cfg))],
-    ["Dólar PTAX", `R$ ${num(4).format(usdbrl)}`],
+    [`Dólar PTAX (${spotDate.split("-").reverse().join("/")})`, `R$ ${num(4).format(usdbrl)}`],
     ["Preço no porto", brl.format(portPrice)],
     [regionLabel(), `− ${brl.format(freight)}`],
     ["Paridade", brl.format(today), true],
@@ -284,6 +334,12 @@ async function init() {
     if (isValidRegions(data)) regions = data.regions;
   } catch {
     // Sem a tabela de fretes o site continua funcionando com frete digitado.
+  }
+  try {
+    const data = await loadJson("data/curve.json");
+    if (isValidCurves(data)) curves = data.curves;
+  } catch {
+    // Sem a curva futura o site continua funcionando só com entrega disponível.
   }
   $("region").addEventListener("change", onRegionChange);
   $("freight").addEventListener("input", () => {

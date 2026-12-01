@@ -23,13 +23,16 @@
       <label><span>Produto</span>
         <select id="commodity" required></select>
       </label>
+      <label><span>Entrega</span>
+        <select id="delivery"></select>
+      </label>
       <label><span>Oferta <small>R$/saca</small></span>
         <input id="offer" inputmode="decimal" autocomplete="off" placeholder="128,50" maxlength="20" required>
       </label>
       <label><span>Prêmio <small id="premium-unit"></small></span>
         <input id="premium" inputmode="decimal" autocomplete="off" maxlength="20" title="Diferença do porto sobre a bolsa">
       </label>
-      <label><span>Região</span>
+      <label class="wide"><span>Região</span>
         <select id="region"></select>
       </label>
       <label><span>Frete <small>R$/saca</small></span>
@@ -43,7 +46,7 @@
     <section id="result" aria-live="polite" hidden>
       <div class="stats">
         <div class="stat" id="s-now">
-          <span class="label">vs. paridade hoje</span>
+          <span class="label">vs. paridade</span>
           <span class="value" id="now-value"></span>
           <span class="sub" id="now-sub"></span>
         </div>
@@ -53,7 +56,7 @@
           <span class="sub" id="hist-sub"></span>
         </div>
         <div class="stat">
-          <span class="label">Paridade hoje</span>
+          <span class="label">Paridade</span>
           <span class="value neutral" id="parity-value"></span>
           <span class="sub" id="parity-sub"></span>
         </div>
