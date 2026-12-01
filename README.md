@@ -9,6 +9,12 @@ O BasisCheck compara uma oferta (em R$ por saca) com:
 
 Produtos no protótipo: soja, milho, trigo (CBOT, Chicago) e café arábica (ICE, Nova York).
 
+Também dá pra:
+
+- **Escolher a região**: o frete até o porto vem preenchido com dados da Conab ([`data/regions.json`](data/regions.json)).
+- **Simular venda futura**: escolhendo o mês de entrega, a conta usa o vencimento certo da bolsa.
+- **Compartilhar no WhatsApp**: o resultado vai num link. Ele fica depois do `#`, parte do endereço que não é enviada ao servidor.
+
 ## A conta
 
 ```
@@ -29,10 +35,31 @@ Cada produto é uma "ficha" em [`data/commodities.json`](data/commodities.json).
 | Bolsa | Yahoo Finance (contrato contínuo mais próximo) | Fonte não oficial, boa para protótipo. Em produção, trocar por uma fonte licenciada. |
 | Dólar | [Banco Central, SGS série 1](https://dadosabertos.bcb.gov.br/) | PTAX venda |
 | Inflação | Banco Central, SGS série 433 | IPCA mensal |
+| Frete | [Conab, Boletim Logístico](https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico) | R$/t por rota (café em R$/saca). Atualizado à mão por enquanto. |
+| Vencimentos futuros | Yahoo Finance | Último preço de cada contrato dos próximos ~15 meses |
 
 O prêmio no porto não tem fonte gratuita confiável, então o usuário informa. Os valores que vêm preenchidos são só um ponto de partida.
 
 Os dados são atualizados todo dia útil por um GitHub Action ([`update-data.yml`](.github/workflows/update-data.yml)).
+
+## Roadmap
+
+**Fase 1: protótipo (feito)**
+- Paridade de hoje e percentil em 5 anos, corrigido pelo IPCA
+- Soja, milho, trigo e café
+- Frete por região (Conab), venda para safra futura, compartilhar no WhatsApp
+
+**Fase 2: dados mais completos**
+- **Prêmio automático, por porto**: hoje o usuário digita. Precisa de uma fonte diária de prêmios (Paranaguá, Santos, Rio Grande...), provavelmente paga.
+- **Preço por cidade (base local)**: usuários registram as vendas e montamos o histórico de cada região. Exige servidor e banco de dados, com autenticação e proteção contra dados falsos.
+- **Mais produtos**: boi gordo (B3), algodão e açúcar (ICE).
+- **Dólar futuro** para vendas futuras (hoje usa a PTAX do dia).
+- Atualizar a tabela de fretes automaticamente a cada boletim da Conab.
+
+**Fase 3: tendência de preço**
+- Painel com a tendência esperada (subir, descer ou ficar de lado) para as próximas semanas, mostrando o grau de incerteza.
+- Base: histórico de preços, sazonalidade da safra, relatórios oficiais (USDA/WASDE, Conab), posição dos fundos (CFTC) e notícias.
+- Sempre como probabilidade e com o histórico de acertos visível, nunca como certeza ou recomendação.
 
 ## Segurança
 
