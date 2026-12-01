@@ -320,7 +320,74 @@ async function onSubmit(event) {
     ["Paridade", brl.format(today), true],
   ]);
   $("result").hidden = false;
+  saveState({ key, delivery, offer, premium, freight });
+  shareText = [
+    `BasisCheck · ${cfg.name}${delivery === "now" ? "" : `, entrega ${monthLabel(delivery)}`}`,
+    `Oferta: ${brl.format(offer)}/saca`,
+    `Paridade: ${brl.format(today)} (${$("now-value").textContent})`,
+    `Percentil em 5 anos: ${num(0).format(pct)}%`,
+  ].join("\n");
   attachHover(renderChart(history, offer), history, offer);
+}
+
+// ---- Compartilhar -------------------------------------------------------
+// O resultado vai no "#" do link. Essa parte do endereço nunca é enviada ao
+// servidor: fica só no navegador de quem abre o link.
+let shareText = "";
+
+function saveState({ key, delivery, offer, premium, freight }) {
+  const params = new URLSearchParams({
+    p: key,
+    e: delivery,
+    o: offer.toFixed(2),
+    pr: premium.toFixed(2),
+    f: freight.toFixed(2),
+  });
+  const region = $("region").value;
+  if (region) params.set("r", region);
+  history.replaceState(null, "", `#${params}`);
+}
+
+function restoreState() {
+  if (location.hash.length < 2 || location.hash.length > 300) return false;
+  const params = new URLSearchParams(location.hash.slice(1));
+  const key = params.get("p");
+  if (!key || !Object.hasOwn(commodities, key)) return false;
+  $("commodity").value = key;
+  onCommodityChange();
+
+  const delivery = params.get("e");
+  if (delivery && [...$("delivery").options].some((o) => o.value === delivery)) $("delivery").value = delivery;
+  const region = params.get("r");
+  if (region && [...$("region").options].some((o) => o.value === region)) {
+    $("region").value = region;
+    onRegionChange();
+  }
+  const fields = [["o", "offer", 1, 100000], ["pr", "premium", -1000, 1000], ["f", "freight", 0, 10000]];
+  for (const [param, id, min, max] of fields) {
+    const raw = params.get(param);
+    if (raw === null) continue;
+    const n = parseNumber(raw, { min, max });
+    if (!Number.isNaN(n)) $(id).value = num(2).format(n);
+  }
+  return true;
+}
+
+function shareWhatsApp() {
+  if (!shareText) return;
+  const url = `https://wa.me/?text=${encodeURIComponent(`${shareText}\n${location.href}`)}`;
+  window.open(url, "_blank", "noopener,noreferrer");
+}
+
+async function copyLink() {
+  const btn = $("share-copy");
+  try {
+    await navigator.clipboard.writeText(location.href);
+    btn.textContent = "Link copiado";
+  } catch {
+    btn.textContent = "Não deu para copiar";
+  }
+  setTimeout(() => { btn.textContent = "Copiar link"; }, 2000);
 }
 
 async function init() {
@@ -354,6 +421,9 @@ async function init() {
   select.addEventListener("change", onCommodityChange);
   onCommodityChange();
   $("form").addEventListener("submit", onSubmit);
+  $("share-wa").addEventListener("click", shareWhatsApp);
+  $("share-copy").addEventListener("click", copyLink);
+  if (restoreState()) $("form").requestSubmit();
 
   getSeries(select.value)
     .then((d) => {
