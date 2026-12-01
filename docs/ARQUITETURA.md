@@ -10,7 +10,7 @@ Não existe servidor próprio nem banco de dados. Os "dados" são arquivos `.jso
 ## Visão geral
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph Fontes["Fontes externas"]
         YF["Yahoo Finance<br/>Chicago (CBOT) e Nova York (ICE)<br/>histórico + vencimentos futuros"]
         BCB1["Banco Central<br/>Dólar PTAX"]
