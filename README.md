@@ -15,7 +15,7 @@ Também dá pra:
 - **Simular venda futura**: escolhendo o mês de entrega, a conta usa o vencimento certo da bolsa.
 - **Compartilhar no WhatsApp**: o resultado vai num link. Ele fica depois do `#`, parte do endereço que não é enviada ao servidor.
 
-Detalhes de cada campo e funcionalidade: [docs/FUNCIONALIDADES.md](docs/FUNCIONALIDADES.md).
+Detalhes de cada campo e funcionalidade: [docs/FUNCIONALIDADES.md](docs/FUNCIONALIDADES.md). Diagrama de como tudo funciona: [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
 
 ## A conta
 
