@@ -104,18 +104,31 @@ function isValidRegions(data) {
     data.regions.every((r) =>
       typeof r.id === "string" && /^[a-z0-9-]{1,40}$/.test(r.id) &&
       typeof r.name === "string" && typeof r.port === "string" && typeof r.ref === "string" &&
+      typeof r.state === "string" && (r.kind === "medido" || r.kind === "estimado") &&
+      (r.kind === "medido" || (typeof r.km === "number" && typeof r.rate === "number")) &&
       Array.isArray(r.products) &&
       ((typeof r.perTon === "number" && r.perTon > 0 && r.perTon < 2000) ||
         (typeof r.perSack === "number" && r.perSack > 0 && r.perSack < 200)))
   );
 }
 
+const STATE_NAMES = { RS: "Rio Grande do Sul", PR: "Paraná", SC: "Santa Catarina", MG: "Minas Gerais" };
+
 function fillRegions(key) {
   const select = $("region");
   const previous = select.value;
   select.replaceChildren(new Option("Digitar frete", ""));
+  const groups = new Map();
   for (const r of regions) {
-    if (r.products.includes(key)) select.append(new Option(`${r.name} → ${r.port}`, r.id));
+    if (!r.products.includes(key)) continue;
+    if (!groups.has(r.state)) {
+      const g = document.createElement("optgroup");
+      g.label = STATE_NAMES[r.state] || r.state;
+      groups.set(r.state, g);
+      select.append(g);
+    }
+    const mark = r.kind === "estimado" ? " (estimado)" : "";
+    groups.get(r.state).append(new Option(`${r.name} → ${r.port}${mark}`, r.id));
   }
   const kept = [...select.options].some((o) => o.value === previous);
   select.value = kept ? previous : "";
@@ -132,7 +145,11 @@ function onRegionChange() {
     return;
   }
   $("freight").value = num(2).format(regionFreight(region, cfg.sackKg));
-  note.textContent = `Frete de ${region.name} até ${region.port}: Conab, ${region.ref}. Não inclui despesas portuárias. Use o prêmio do porto de ${region.port}.`;
+  const how =
+    region.kind === "estimado"
+      ? `estimativa de ${num(0).format(region.km)} km × R$ ${num(4).format(region.rate)}/t·km (${region.ref}). Confirme com sua transportadora`
+      : region.ref;
+  note.textContent = `Frete ${region.name} → ${region.port}: ${how}. Sem despesas portuárias. Use o prêmio de ${region.port}.`;
   note.hidden = false;
 }
 
@@ -253,7 +270,8 @@ function attachHover({ root, x, y }, history, offer) {
 
 function regionLabel() {
   const region = regions.find((r) => r.id === $("region").value);
-  return region ? `Frete ${region.name} → ${region.port} (Conab, ${region.ref})` : "Frete";
+  if (!region) return "Frete";
+  return `Frete ${region.name} → ${region.port} (${region.kind === "estimado" ? "estimado" : region.ref})`;
 }
 
 async function onSubmit(event) {

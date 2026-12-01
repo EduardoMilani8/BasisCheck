@@ -1,20 +1,332 @@
 {
-  "source": "Conab, Boletim Logístico",
   "note": "Frete rodoviário até o porto. Não inclui despesas portuárias.",
+  "distances": "Estimativas: distância pela estrada (OpenStreetMap/OSRM) × custo por t·km de uma rota medida próxima.",
   "regions": [
-    { "id": "sorriso-mt", "name": "Sorriso (MT)", "port": "Santos", "perTon": 510, "ref": "out/2026", "products": ["soja", "milho", "trigo"] },
-    { "id": "primavera-mt", "name": "Primavera do Leste (MT)", "port": "Santos", "perTon": 430, "ref": "mar/2026", "products": ["soja", "milho", "trigo"] },
-    { "id": "rondonopolis-mt", "name": "Rondonópolis (MT)", "port": "Santos", "perTon": 410, "ref": "mar/2026", "products": ["soja", "milho", "trigo"] },
-    { "id": "rio-verde-go", "name": "Rio Verde (GO)", "port": "Santos", "perTon": 338, "ref": "mar/2026", "products": ["soja", "milho", "trigo"] },
-    { "id": "dourados-ms", "name": "Dourados (MS)", "port": "Paranaguá", "perTon": 255, "ref": "out/2026", "products": ["soja", "milho", "trigo"] },
-    { "id": "maracaju-ms", "name": "Maracaju (MS)", "port": "Paranaguá", "perTon": 225, "ref": "mar/2026", "products": ["soja", "milho", "trigo"] },
-    { "id": "cascavel-pr", "name": "Cascavel (PR)", "port": "Paranaguá", "perTon": 195, "ref": "out/2026", "products": ["soja", "milho", "trigo"] },
-    { "id": "toledo-pr", "name": "Toledo (PR)", "port": "Paranaguá", "perTon": 190, "ref": "mar/2026", "products": ["soja", "milho", "trigo"] },
-    { "id": "campo-mourao-pr", "name": "Campo Mourão (PR)", "port": "Paranaguá", "perTon": 225, "ref": "out/2026", "products": ["soja", "milho", "trigo"] },
-    { "id": "ponta-grossa-pr", "name": "Ponta Grossa (PR)", "port": "Paranaguá", "perTon": 85, "ref": "mar/2026", "products": ["soja", "milho", "trigo"] },
-    { "id": "lem-ba", "name": "Luís Eduardo Magalhães (BA)", "port": "Salvador", "perTon": 290, "ref": "mar/2026", "products": ["soja", "milho", "trigo"] },
-    { "id": "varginha-mg", "name": "Varginha (MG)", "port": "Santos", "perSack": 22.2, "ref": "mar/2026", "products": ["cafe"] },
-    { "id": "guaxupe-mg", "name": "Guaxupé (MG)", "port": "Santos", "perSack": 22.5, "ref": "mar/2026", "products": ["cafe"] },
-    { "id": "paraiso-mg", "name": "São Sebastião do Paraíso (MG)", "port": "Santos", "perSack": 23.0, "ref": "mar/2026", "products": ["cafe"] }
+    {
+      "id": "carazinho-rs",
+      "name": "Carazinho (RS)",
+      "state": "RS",
+      "port": "Rio Grande",
+      "perTon": 149,
+      "kind": "estimado",
+      "km": 546,
+      "rate": 0.2735,
+      "ref": "SIFRECA/ESALQ ago/2026, Palmeira das Missões → Rio Grande",
+      "products": [
+        "soja",
+        "milho",
+        "trigo"
+      ]
+    },
+    {
+      "id": "cruz-alta-rs",
+      "name": "Cruz Alta (RS)",
+      "state": "RS",
+      "port": "Rio Grande",
+      "perTon": 132,
+      "kind": "estimado",
+      "km": 481,
+      "rate": 0.2735,
+      "ref": "SIFRECA/ESALQ ago/2026, Palmeira das Missões → Rio Grande",
+      "products": [
+        "soja",
+        "milho",
+        "trigo"
+      ]
+    },
+    {
+      "id": "ijui-rs",
+      "name": "Ijuí (RS)",
+      "state": "RS",
+      "port": "Rio Grande",
+      "perTon": 143,
+      "kind": "estimado",
+      "km": 524,
+      "rate": 0.2735,
+      "ref": "SIFRECA/ESALQ ago/2026, Palmeira das Missões → Rio Grande",
+      "products": [
+        "soja",
+        "milho",
+        "trigo"
+      ]
+    },
+    {
+      "id": "palmeira-missoes-rs",
+      "name": "Palmeira das Missões (RS)",
+      "state": "RS",
+      "port": "Rio Grande",
+      "perTon": 160,
+      "kind": "medido",
+      "ref": "SIFRECA/ESALQ, ago/2026",
+      "products": [
+        "soja",
+        "milho",
+        "trigo"
+      ]
+    },
+    {
+      "id": "passo-fundo-rs",
+      "name": "Passo Fundo (RS)",
+      "state": "RS",
+      "port": "Rio Grande",
+      "perTon": 150,
+      "kind": "estimado",
+      "km": 548,
+      "rate": 0.2735,
+      "ref": "SIFRECA/ESALQ ago/2026, Palmeira das Missões → Rio Grande",
+      "products": [
+        "soja",
+        "milho",
+        "trigo"
+      ]
+    },
+    {
+      "id": "santa-rosa-rs",
+      "name": "Santa Rosa (RS)",
+      "state": "RS",
+      "port": "Rio Grande",
+      "perTon": 169,
+      "kind": "estimado",
+      "km": 619,
+      "rate": 0.2735,
+      "ref": "SIFRECA/ESALQ ago/2026, Palmeira das Missões → Rio Grande",
+      "products": [
+        "soja",
+        "milho",
+        "trigo"
+      ]
+    },
+    {
+      "id": "santo-angelo-rs",
+      "name": "Santo Ângelo (RS)",
+      "state": "RS",
+      "port": "Rio Grande",
+      "perTon": 155,
+      "kind": "estimado",
+      "km": 565,
+      "rate": 0.2735,
+      "ref": "SIFRECA/ESALQ ago/2026, Palmeira das Missões → Rio Grande",
+      "products": [
+        "soja",
+        "milho",
+        "trigo"
+      ]
+    },
+    {
+      "id": "sao-luiz-gonzaga-rs",
+      "name": "São Luiz Gonzaga (RS)",
+      "state": "RS",
+      "port": "Rio Grande",
+      "perTon": 163,
+      "kind": "estimado",
+      "km": 595,
+      "rate": 0.2735,
+      "ref": "SIFRECA/ESALQ ago/2026, Palmeira das Missões → Rio Grande",
+      "products": [
+        "soja",
+        "milho",
+        "trigo"
+      ]
+    },
+    {
+      "id": "tupancireta-rs",
+      "name": "Tupanciretã (RS)",
+      "state": "RS",
+      "port": "Rio Grande",
+      "perTon": 120,
+      "kind": "estimado",
+      "km": 438,
+      "rate": 0.2735,
+      "ref": "SIFRECA/ESALQ ago/2026, Palmeira das Missões → Rio Grande",
+      "products": [
+        "soja",
+        "milho",
+        "trigo"
+      ]
+    },
+    {
+      "id": "cascavel-pr",
+      "name": "Cascavel (PR)",
+      "state": "PR",
+      "port": "Paranaguá",
+      "perTon": 195,
+      "kind": "medido",
+      "ref": "Conab, out/2026",
+      "products": [
+        "soja",
+        "milho",
+        "trigo"
+      ]
+    },
+    {
+      "id": "campo-mourao-pr",
+      "name": "Campo Mourão (PR)",
+      "state": "PR",
+      "port": "Paranaguá",
+      "perTon": 186.4,
+      "kind": "medido",
+      "ref": "SIFRECA/ESALQ, out/2026",
+      "products": [
+        "soja",
+        "milho",
+        "trigo"
+      ]
+    },
+    {
+      "id": "londrina-pr",
+      "name": "Londrina (PR)",
+      "state": "PR",
+      "port": "Paranaguá",
+      "perTon": 171.53,
+      "kind": "medido",
+      "ref": "SIFRECA/ESALQ, out/2026",
+      "products": [
+        "soja",
+        "milho",
+        "trigo"
+      ]
+    },
+    {
+      "id": "toledo-pr",
+      "name": "Toledo (PR)",
+      "state": "PR",
+      "port": "Paranaguá",
+      "perTon": 190,
+      "kind": "medido",
+      "ref": "Conab, mar/2026",
+      "products": [
+        "soja",
+        "milho",
+        "trigo"
+      ]
+    },
+    {
+      "id": "ponta-grossa-pr",
+      "name": "Ponta Grossa (PR)",
+      "state": "PR",
+      "port": "Paranaguá",
+      "perTon": 85,
+      "kind": "medido",
+      "ref": "Conab, mar/2026",
+      "products": [
+        "soja",
+        "milho",
+        "trigo"
+      ]
+    },
+    {
+      "id": "marilandia-do-sul-pr",
+      "name": "Marilândia do Sul (PR)",
+      "state": "PR",
+      "port": "São Francisco do Sul",
+      "perTon": 177.72,
+      "kind": "medido",
+      "ref": "SIFRECA/ESALQ, out/2026",
+      "products": [
+        "soja",
+        "milho",
+        "trigo"
+      ]
+    },
+    {
+      "id": "chapeco-sc",
+      "name": "Chapecó (SC)",
+      "state": "SC",
+      "port": "São Francisco do Sul",
+      "perTon": 189,
+      "kind": "estimado",
+      "km": 546,
+      "rate": 0.3458,
+      "ref": "SIFRECA/ESALQ out/2026, Marilândia do Sul → São Francisco do Sul",
+      "products": [
+        "soja",
+        "milho",
+        "trigo"
+      ]
+    },
+    {
+      "id": "xanxere-sc",
+      "name": "Xanxerê (SC)",
+      "state": "SC",
+      "port": "São Francisco do Sul",
+      "perTon": 174,
+      "kind": "estimado",
+      "km": 503,
+      "rate": 0.3458,
+      "ref": "SIFRECA/ESALQ out/2026, Marilândia do Sul → São Francisco do Sul",
+      "products": [
+        "soja",
+        "milho",
+        "trigo"
+      ]
+    },
+    {
+      "id": "campos-novos-sc",
+      "name": "Campos Novos (SC)",
+      "state": "SC",
+      "port": "São Francisco do Sul",
+      "perTon": 136,
+      "kind": "estimado",
+      "km": 393,
+      "rate": 0.3458,
+      "ref": "SIFRECA/ESALQ out/2026, Marilândia do Sul → São Francisco do Sul",
+      "products": [
+        "soja",
+        "milho",
+        "trigo"
+      ]
+    },
+    {
+      "id": "canoinhas-sc",
+      "name": "Canoinhas (SC)",
+      "state": "SC",
+      "port": "São Francisco do Sul",
+      "perTon": 78,
+      "kind": "estimado",
+      "km": 227,
+      "rate": 0.3458,
+      "ref": "SIFRECA/ESALQ out/2026, Marilândia do Sul → São Francisco do Sul",
+      "products": [
+        "soja",
+        "milho",
+        "trigo"
+      ]
+    },
+    {
+      "id": "varginha-mg",
+      "name": "Varginha (MG)",
+      "port": "Santos",
+      "perSack": 22.2,
+      "ref": "Conab, mar/2026",
+      "products": [
+        "cafe"
+      ],
+      "state": "MG",
+      "kind": "medido"
+    },
+    {
+      "id": "guaxupe-mg",
+      "name": "Guaxupé (MG)",
+      "port": "Santos",
+      "perSack": 22.5,
+      "ref": "Conab, mar/2026",
+      "products": [
+        "cafe"
+      ],
+      "state": "MG",
+      "kind": "medido"
+    },
+    {
+      "id": "paraiso-mg",
+      "name": "São Sebastião do Paraíso (MG)",
+      "port": "Santos",
+      "perSack": 23.0,
+      "ref": "Conab, mar/2026",
+      "products": [
+        "cafe"
+      ],
+      "state": "MG",
+      "kind": "medido"
+    }
   ]
 }
