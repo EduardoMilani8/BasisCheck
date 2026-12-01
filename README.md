@@ -56,7 +56,7 @@ Os dados são atualizados todo dia útil por um GitHub Action ([`update-data.yml
 - **Dólar futuro** para vendas futuras (hoje usa a PTAX do dia).
 - Atualizar a tabela de fretes automaticamente a cada boletim da Conab.
 
-**Fase 3: tendência de preço**
+**Fase 3: tendência de preço** ([anotações completas](docs/PREVISAO.md))
 - Painel com a tendência esperada (subir, descer ou ficar de lado) para as próximas semanas, mostrando o grau de incerteza.
 - Base: histórico de preços, sazonalidade da safra, relatórios oficiais (USDA/WASDE, Conab), posição dos fundos (CFTC) e notícias.
 - Sempre como probabilidade e com o histórico de acertos visível, nunca como certeza ou recomendação.
