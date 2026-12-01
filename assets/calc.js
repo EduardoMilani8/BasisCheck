@@ -78,3 +78,9 @@ function shiftYears(isoDate, delta) {
   const y = Number(isoDate.slice(0, 4)) + delta;
   return `${y}${isoDate.slice(4)}`;
 }
+
+/** Frete de uma região em R$/saca. A Conab publica grãos em R$/t e café em R$/saca. */
+export function regionFreight(region, sackKg) {
+  if (typeof region.perSack === "number") return region.perSack;
+  return (region.perTon * sackKg) / 1000;
+}

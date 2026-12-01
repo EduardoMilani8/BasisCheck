@@ -7,6 +7,7 @@ import {
   percentile,
   verdict,
   parseNumber,
+  regionFreight,
 } from "../assets/calc.js";
 
 const soja = { sackKg: 60, kgPerUnit: 27.2155 };
@@ -60,4 +61,9 @@ test("lê números no formato brasileiro e rejeita lixo", () => {
   assert.ok(Number.isNaN(parseNumber("", r)));
   assert.ok(Number.isNaN(parseNumber("-5", r)));
   assert.ok(Number.isNaN(parseNumber("999999", r)));
+});
+
+test("frete da região: R$/t vira R$/saca, café já vem por saca", () => {
+  assert.equal(regionFreight({ perTon: 510 }, 60), 30.6);
+  assert.equal(regionFreight({ perSack: 22.2 }, 60), 22.2);
 });

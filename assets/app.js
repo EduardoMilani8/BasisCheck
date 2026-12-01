@@ -3,7 +3,7 @@
 //  - texto vai para a página só por textContent, nunca por innerHTML;
 //  - só carregamos arquivos do próprio site, por nome de uma lista fixa.
 
-import { parity, historicalParity, percentile, verdict, parseNumber, unitsPerSack } from "./calc.js";
+import { parity, historicalParity, percentile, verdict, parseNumber, unitsPerSack, regionFreight } from "./calc.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
@@ -11,6 +11,7 @@ const num = (d) => new Intl.NumberFormat("pt-BR", { maximumFractionDigits: d, mi
 const $ = (id) => document.getElementById(id);
 
 let commodities = {};
+let regions = [];
 const cache = new Map();
 
 async function loadJson(path) {
@@ -56,6 +57,45 @@ function onCommodityChange() {
   if (!cfg) return;
   $("premium").value = num(0).format(cfg.defaultPremium);
   $("premium-unit").textContent = cfg.unitShort;
+  fillRegions($("commodity").value);
+}
+
+function isValidRegions(data) {
+  return (
+    data && Array.isArray(data.regions) &&
+    data.regions.every((r) =>
+      typeof r.id === "string" && /^[a-z0-9-]{1,40}$/.test(r.id) &&
+      typeof r.name === "string" && typeof r.port === "string" && typeof r.ref === "string" &&
+      Array.isArray(r.products) &&
+      ((typeof r.perTon === "number" && r.perTon > 0 && r.perTon < 2000) ||
+        (typeof r.perSack === "number" && r.perSack > 0 && r.perSack < 200)))
+  );
+}
+
+function fillRegions(key) {
+  const select = $("region");
+  const previous = select.value;
+  select.replaceChildren(new Option("Digitar frete", ""));
+  for (const r of regions) {
+    if (r.products.includes(key)) select.append(new Option(`${r.name} → ${r.port}`, r.id));
+  }
+  const kept = [...select.options].some((o) => o.value === previous);
+  select.value = kept ? previous : "";
+  if (previous && !kept) $("freight").value = "0";
+  onRegionChange();
+}
+
+function onRegionChange() {
+  const cfg = commodities[$("commodity").value];
+  const region = regions.find((r) => r.id === $("region").value);
+  const note = $("region-note");
+  if (!region || !cfg) {
+    note.hidden = true;
+    return;
+  }
+  $("freight").value = num(2).format(regionFreight(region, cfg.sackKg));
+  note.textContent = `Frete de ${region.name} até ${region.port}: Conab, ${region.ref}. Não inclui despesas portuárias. Use o prêmio do porto de ${region.port}.`;
+  note.hidden = false;
 }
 
 const TONE = { above: "good", fair: "mid", below: "bad", high: "good", middle: "mid", low: "bad" };
@@ -173,6 +213,11 @@ function attachHover({ root, x, y }, history, offer) {
   root.addEventListener("pointerleave", hide);
 }
 
+function regionLabel() {
+  const region = regions.find((r) => r.id === $("region").value);
+  return region ? `Frete ${region.name} → ${region.port} (Conab, ${region.ref})` : "Frete";
+}
+
 async function onSubmit(event) {
   event.preventDefault();
   showError("");
@@ -221,7 +266,7 @@ async function onSubmit(event) {
     ["Unidades por saca", num(4).format(unitsPerSack(cfg))],
     ["Dólar PTAX", `R$ ${num(4).format(usdbrl)}`],
     ["Preço no porto", brl.format(portPrice)],
-    ["Frete", `− ${brl.format(freight)}`],
+    [regionLabel(), `− ${brl.format(freight)}`],
     ["Paridade", brl.format(today), true],
   ]);
   $("result").hidden = false;
@@ -234,6 +279,18 @@ async function init() {
   } catch {
     return showError("Não deu para carregar a lista de produtos. Tente recarregar a página.");
   }
+  try {
+    const data = await loadJson("data/regions.json");
+    if (isValidRegions(data)) regions = data.regions;
+  } catch {
+    // Sem a tabela de fretes o site continua funcionando com frete digitado.
+  }
+  $("region").addEventListener("change", onRegionChange);
+  $("freight").addEventListener("input", () => {
+    $("region").value = "";
+    $("region-note").hidden = true;
+  });
+
   const select = $("commodity");
   for (const [key, cfg] of Object.entries(commodities)) {
     select.append(new Option(cfg.name, key));

@@ -1,0 +1,20 @@
+{
+  "source": "Conab, Boletim Logístico",
+  "note": "Frete rodoviário até o porto. Não inclui despesas portuárias.",
+  "regions": [
+    { "id": "sorriso-mt", "name": "Sorriso (MT)", "port": "Santos", "perTon": 510, "ref": "out/2026", "products": ["soja", "milho", "trigo"] },
+    { "id": "primavera-mt", "name": "Primavera do Leste (MT)", "port": "Santos", "perTon": 430, "ref": "mar/2026", "products": ["soja", "milho", "trigo"] },
+    { "id": "rondonopolis-mt", "name": "Rondonópolis (MT)", "port": "Santos", "perTon": 410, "ref": "mar/2026", "products": ["soja", "milho", "trigo"] },
+    { "id": "rio-verde-go", "name": "Rio Verde (GO)", "port": "Santos", "perTon": 338, "ref": "mar/2026", "products": ["soja", "milho", "trigo"] },
+    { "id": "dourados-ms", "name": "Dourados (MS)", "port": "Paranaguá", "perTon": 255, "ref": "out/2026", "products": ["soja", "milho", "trigo"] },
+    { "id": "maracaju-ms", "name": "Maracaju (MS)", "port": "Paranaguá", "perTon": 225, "ref": "mar/2026", "products": ["soja", "milho", "trigo"] },
+    { "id": "cascavel-pr", "name": "Cascavel (PR)", "port": "Paranaguá", "perTon": 195, "ref": "out/2026", "products": ["soja", "milho", "trigo"] },
+    { "id": "toledo-pr", "name": "Toledo (PR)", "port": "Paranaguá", "perTon": 190, "ref": "mar/2026", "products": ["soja", "milho", "trigo"] },
+    { "id": "campo-mourao-pr", "name": "Campo Mourão (PR)", "port": "Paranaguá", "perTon": 225, "ref": "out/2026", "products": ["soja", "milho", "trigo"] },
+    { "id": "ponta-grossa-pr", "name": "Ponta Grossa (PR)", "port": "Paranaguá", "perTon": 85, "ref": "mar/2026", "products": ["soja", "milho", "trigo"] },
+    { "id": "lem-ba", "name": "Luís Eduardo Magalhães (BA)", "port": "Salvador", "perTon": 290, "ref": "mar/2026", "products": ["soja", "milho", "trigo"] },
+    { "id": "varginha-mg", "name": "Varginha (MG)", "port": "Santos", "perSack": 22.2, "ref": "mar/2026", "products": ["cafe"] },
+    { "id": "guaxupe-mg", "name": "Guaxupé (MG)", "port": "Santos", "perSack": 22.5, "ref": "mar/2026", "products": ["cafe"] },
+    { "id": "paraiso-mg", "name": "São Sebastião do Paraíso (MG)", "port": "Santos", "perSack": 23.0, "ref": "mar/2026", "products": ["cafe"] }
+  ]
+}

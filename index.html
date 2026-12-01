@@ -29,11 +29,15 @@
       <label><span>Prêmio <small id="premium-unit"></small></span>
         <input id="premium" inputmode="decimal" autocomplete="off" maxlength="20" title="Diferença do porto sobre a bolsa">
       </label>
+      <label><span>Região</span>
+        <select id="region"></select>
+      </label>
       <label><span>Frete <small>R$/saca</small></span>
         <input id="freight" inputmode="decimal" autocomplete="off" value="0" maxlength="20" title="Frete e despesas até o porto. 0 = preço no porto">
       </label>
       <button type="submit">Conferir</button>
     </form>
+    <p id="region-note" class="note" hidden></p>
     <p id="error" class="error" role="alert" hidden></p>
 
     <section id="result" aria-live="polite" hidden>
